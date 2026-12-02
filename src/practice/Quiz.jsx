@@ -308,7 +308,7 @@ export default function Quiz(props) {
             </Show>
           </div>
 
-          <Modal open={tools()} onClose={() => setTools(false)}>
+          <Modal open={tools()} onClose={() => setTools(false)} label="Toolbox">
             <div class="mb-2 flex items-center justify-between">
               <p class="text-xl font-black">🧰 Toolbox</p>
               <button type="button" class="btn-3d rounded-full bg-violet-600 px-4 py-1.5 font-black text-white" onClick={() => setTools(false)}>Done</button>

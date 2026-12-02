@@ -194,7 +194,17 @@ export function useBurst() {
 function ModalPanel(props) {
   let panel
   const before = document.activeElement
-  const onKey = (e) => { if (e.key === 'Escape') props.onClose?.() }
+  const onKey = (e) => {
+    if (e.key === 'Escape') props.onClose?.()
+    else if (e.key === 'Tab') {
+      // keep focus inside the dialog
+      const items = [...panel.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter((el) => !el.disabled)
+      if (!items.length) { e.preventDefault(); panel.focus(); return }
+      const first = items[0], last = items[items.length - 1]
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === panel)) { e.preventDefault(); last.focus() }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+    }
+  }
   onMount(() => {
     panel.focus()
     window.addEventListener('keydown', onKey)

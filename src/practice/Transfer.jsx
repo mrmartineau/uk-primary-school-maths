@@ -9,7 +9,7 @@ const YEARS = ['Reception', 'Year 1', 'Year 2', 'Year 3', 'Year 4', 'Year 5', 'Y
 function summary(data) {
   const days = Object.entries(data.days || {}).filter(([, d]) => d.total || d.points)
   const points = days.reduce((a, [, d]) => a + (d.points || 0), 0)
-  const last = days.map(([k]) => k).sort().pop()
+  const last = days.map(([k]) => k).filter((k) => k !== '1970-01-01').sort().pop() // skip the folded old-history entry
   return {
     name: data.profile?.name || 'No name',
     year: YEARS[data.profile?.year] ?? '',

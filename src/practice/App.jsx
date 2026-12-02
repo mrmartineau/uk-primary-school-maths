@@ -5,7 +5,7 @@ import { Grownups, Setup } from './Grownups'
 import { Toolbox } from './Tools'
 import { STRETCH_SCALES, TOPICS, TOPIC_BY_ID } from './questions'
 import {
-  BADGES, addBonus, balance, checkBadges, claimReward, dayKey, dayStreak, dueTopics, kidList, pastWeeks, recordSession, state, switchKid,
+  BADGES, WEEK_DAYS, addBonus, balance, checkBadges, claimReward, dayKey, dayStreak, dueTopics, kidList, pastWeeks, recordSession, state, switchKid,
   topicAccuracy, topicLevel, topicStars, totalPoints, visibleTopics, nextResetDay, weeklyRewards, weakTopics, weekDays, weekTotals, weeklyGoal,
 } from './store'
 import { POINTS, STRETCHABLE, scaleLabel, stretchScales, stretchSession, blitz, dailyChallenge, mistakesSession, quickMix, reviewSession, tablesSession, topicSession } from './session'
@@ -203,7 +203,7 @@ function BottomNav() {
 function WeekCard() {
   const w = () => weekTotals()
   const goal = () => weeklyGoal()
-  const days = weekDays()
+  const days = () => weekDays()
   const today = dayKey()
   const left = () => Math.max(0, goal() - w().points)
   return (
@@ -222,12 +222,12 @@ function WeekCard() {
         {w().points >= goal() ? 'Goal smashed! Every extra point is a bonus 🎉' : `${left()} points to go. About ${Math.ceil(left() / 120)} quick game${Math.ceil(left() / 120) === 1 ? '' : 's'}!`}
       </p>
       <div class="mt-3 grid grid-cols-7 gap-1.5 text-center text-xs font-bold">
-        <For each={days}>
-          {(d, i) => {
+        <For each={days()}>
+          {(d) => {
             const pts = () => state.days[d]?.points || 0
             return (
               <div class="flex flex-col items-center gap-1">
-                <span class="text-slate-500 dark:text-slate-400">{'MTWTFSS'[i()]}</span>
+                <span class="text-slate-500 dark:text-slate-400">{WEEK_DAYS[new Date(`${d}T00:00`).getDay()][0]}</span>
                 <span
                   class={`grid h-9 w-9 place-items-center rounded-full text-base ${pts() ? 'bg-gradient-to-br from-emerald-400 to-green-600 text-white shadow' : d === today ? 'bg-white ring-2 ring-violet-400 dark:bg-white/10' : 'bg-black/5 dark:bg-white/5'}`}
                 >
@@ -381,7 +381,7 @@ function Topics(props) {
           }}
         </For>
       </div>
-      <Modal open={!!sel()} onClose={() => setSel(null)}>
+      <Modal open={!!sel()} onClose={() => setSel(null)} label={sel() ? `Practise ${sel().name}` : 'Practise a topic'}>
         <Show when={sel()}>
           <div class="text-center">
             <div class="text-6xl">{sel().emoji}</div>
@@ -809,7 +809,7 @@ function Rewards() {
           </ul>
         </Card>
       </Show>
-      <Modal open={!!confirm()} onClose={() => setConfirm(null)}>
+      <Modal open={!!confirm()} onClose={() => setConfirm(null)} label={confirm() ? `Get ${confirm().name}?` : 'Get a reward'}>
         <Show when={confirm()}>
           <div class="text-center">
             <div class="text-6xl">{confirm().emoji}</div>

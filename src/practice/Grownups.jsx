@@ -203,7 +203,7 @@ export function Grownups(props) {
               {(d) => <Chip on={(state.profile.weekStartDay ?? 1) === d} onClick={() => setState('profile', 'weekStartDay', d)}>{WEEK_DAYS[d].slice(0, 3)}</Chip>}
             </For>
           </div>
-          <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">The weekly score, goal and chart all use this day.</p>
+          <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">The weekly score, goal and chart all use this day. Changing it takes effect straight away, so this week’s points are recounted from the new start day.</p>
           <p class="mt-3 text-sm font-bold">Rewards are bought with</p>
           <div class="mt-2 flex flex-wrap gap-2">
             <Chip on={!weeklyRewards()} onClick={() => setState('profile', 'rewardMode', 'total')}>All points ever</Chip>

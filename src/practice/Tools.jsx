@@ -112,7 +112,7 @@ export function TimesGrid(props) {
                         <td
                           role="button"
                           tabIndex={0}
-                          aria-label={`${r} times ${c}`}
+                          aria-label={`${r} times ${c}${hide() && !hit() ? '' : ` equals ${r * c}`}`}
                           onClick={() => { sfx.tap(); setSel([r, c]) }}
                           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sfx.tap(); setSel([r, c]) } }}
                           class={`h-6 w-6 cursor-pointer rounded sm:h-8 sm:w-8 ${hit() ? 'bg-pink-500 text-white' : on() ? 'bg-amber-200 text-amber-900 dark:bg-amber-500/30 dark:text-amber-100' : r === c ? 'bg-sky-100 dark:bg-sky-500/20' : 'bg-white dark:bg-white/10'}`}

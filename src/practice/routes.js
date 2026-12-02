@@ -31,7 +31,7 @@ const decode = (x) => {
 const list = (s, map = (x) => x) => (s ? s.split(',').map((x) => map(decode(x))).filter((x) => x !== '' && x != null) : [])
 const nums = (s, ok) => list(s, Number).filter((n) => Number.isFinite(n) && ok(n))
 const okTable = (n) => Number.isInteger(n) && n >= 2 && n <= 12
-const okTopic = (id) => Object.hasOwn(TOPIC_BY_ID, id)
+const okTopic = (id) => Object.prototype.hasOwnProperty.call(TOPIC_BY_ID, id) // Object.hasOwn needs Safari 15.4+
 const okScale = (n) => STRETCH_SCALES.includes(n)
 
 export function parseHash(hash = location.hash) {
