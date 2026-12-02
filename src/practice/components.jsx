@@ -258,7 +258,7 @@ export function CopyLink(props) {
 
 /** Finger/pen scratch pad for working things out. Not marked, just for thinking. */
 export function ScratchPad(props) {
-  let canvas, ctx, last
+  let canvas, ctx, last, pid
   // ponytail: resizing wipes the drawing; redraw from saved strokes if that annoys anyone
   const fit = () => {
     const b = canvas.getBoundingClientRect(), d = window.devicePixelRatio || 1
@@ -277,7 +277,9 @@ export function ScratchPad(props) {
   const pos = (e) => { const b = canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top] }
   const line = (p) => { ctx.beginPath(); ctx.moveTo(...last); ctx.lineTo(...p); ctx.stroke(); last = p }
   const down = (e) => {
-    canvas.setPointerCapture(e.pointerId)
+    if (last) return // one finger at a time, so a palm or second finger doesn't join the line
+    pid = e.pointerId
+    canvas.setPointerCapture(pid)
     ctx.strokeStyle = getComputedStyle(canvas).color
     last = pos(e)
     line(last)
@@ -289,9 +291,9 @@ export function ScratchPad(props) {
         aria-label="Scratch pad: draw here to work it out"
         class="block h-full w-full touch-none rounded-2xl bg-white text-violet-900 border-2 border-dashed border-violet-200 dark:border-white/15 dark:bg-violet-950 dark:text-violet-100"
         onPointerDown={down}
-        onPointerMove={(e) => last && line(pos(e))}
-        onPointerUp={() => (last = null)}
-        onPointerCancel={() => (last = null)}
+        onPointerMove={(e) => last && e.pointerId === pid && line(pos(e))}
+        onPointerUp={(e) => e.pointerId === pid && (last = null)}
+        onPointerCancel={(e) => e.pointerId === pid && (last = null)}
       />
       <span class="pointer-events-none absolute left-3 top-2 text-xs font-bold text-violet-400">✏️ Scratch pad</span>
       <button

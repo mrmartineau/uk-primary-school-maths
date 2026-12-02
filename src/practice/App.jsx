@@ -611,7 +611,7 @@ function Results(props) {
             <For each={s.wrong.slice(0, 6)}>
               {(q) => (
                 <li class="rounded-2xl bg-sky-50 p-3 text-sm dark:bg-sky-500/10">
-                  <div class="font-bold">{q.visual ? `${q.text} (${q.visual.type === 'clock' ? 'clock' : 'shape'})` : q.text}</div>
+                  <div class="font-bold">{q.visual && q.visual.type !== 'ladder' ? `${q.text} (${q.visual.type === 'clock' ? 'clock' : 'shape'})` : q.text}</div>
                   <div class="text-slate-600 dark:text-slate-300">{q.explain}</div>
                   <div class="font-bold text-emerald-700 dark:text-emerald-300">Answer: {q.answer.replace(/-/g, '−')}</div>
                 </li>

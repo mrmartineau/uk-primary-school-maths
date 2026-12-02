@@ -246,7 +246,7 @@ export default function Quiz(props) {
           <div class={`flex flex-col justify-end gap-2 sm:gap-3 ${phase() === 'reveal' || phase() === 'ways' ? 'mx-auto w-full max-w-xl' : 'md:w-80 lg:w-[26rem]'}`}>
             {/* keyed on the question so each new question gets a clean pad */}
             <Show keyed when={pad() && !isBlitz && i() + 1}>
-              <ScratchPad class="h-48 md:h-auto md:min-h-48 md:flex-1" />
+              <ScratchPad class="h-48 md:h-64" />
             </Show>
             <Show when={msg()}>
               <div
