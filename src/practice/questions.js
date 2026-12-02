@@ -284,7 +284,7 @@ function fractions(r, level) {
     const k = int(r, 2, 5)
     if (r() < 0.5) return num(`${top}/${d} = ?/${d * k}`, top * k, `The bottom was multiplied by ${k}. Do the same to the top.`, `${top} × ${k} = ${top * k}, ${d} × ${k} = ${d * k}`)
     const g = gcd(top, d)
-    return num(`Simplify ${top * k}/${d * k}`, `${top / g}/${d / g}`, `Divide top and bottom by the same number (try ${k}).`, `÷ ${k}: ${top * k}/${d * k} = ${top / g}/${d / g}`, { keys: ['/'], check: 'fraction', simplest: true })
+    return num(`Simplify ${top * k}/${d * k}`, `${top / g}/${d / g}`, `Divide top and bottom by the same number (try ${k * g}).`, `÷ ${k * g}: ${top * k}/${d * k} = ${top / g}/${d / g}`, { keys: ['/'], check: 'fraction', simplest: true })
   }
   // level 5: adding fractions
   const d = pick(r, [4, 5, 6, 8, 10, 12])
@@ -433,7 +433,7 @@ function shape(r, level) {
   }
   if (level === 4) {
     if (r() < 0.5) {
-      const a = int(r, 30, 80), b = int(r, 30, 100)
+      const a = int(r, 30, 80), b = int(r, 30, Math.min(100, 179 - a))
       return num(`Two angles in a triangle are ${a}° and ${b}°. What is the third?`, 180 - a - b, 'Angles in a triangle add up to 180°.', `180 − ${a} − ${b} = ${180 - a - b}°`)
     }
     const w = int(r, 2, 12), h = int(r, 2, 12)
@@ -558,7 +558,10 @@ function words(r, level) {
     return num(`A game costs £${price}. It is ${pct}% off. What does it cost now (£)?`, fix(price * (1 - pct / 100)), `Find ${pct}% of £${price}, then take it away.`, `${pct}% of ${price} = ${fix((price * pct) / 100)}, ${price} − ${fix((price * pct) / 100)} = ${fix(price * (1 - pct / 100))}`, { keys: ['.'] })
   }
   if (t === 1) {
-    const a = int(r, 2, 5), b = int(r, 2, 5), total = (a + b) * int(r, 2, 8)
+    const a = int(r, 2, 5)
+    let b = int(r, 2, 5)
+    if (b === a) b = a < 5 ? a + 1 : 4 // equal parts have no "bigger share"
+    const total = (a + b) * int(r, 2, 8)
     return num(`${name} shares ${total} marbles in the ratio ${a}:${b}. How many in the bigger share?`, (total / (a + b)) * Math.max(a, b), `There are ${a + b} parts altogether. Find one part first.`, `${total} ÷ ${a + b} = ${total / (a + b)}, × ${Math.max(a, b)} = ${(total / (a + b)) * Math.max(a, b)}`)
   }
   if (t === 2) {

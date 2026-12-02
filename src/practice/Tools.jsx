@@ -16,7 +16,13 @@ export function NumberLineTool(props) {
   const [start, setStart] = createSignal(start0())
   const [hops, setHops] = createSignal([])
   const cur = () => Math.round((start() + hops().reduce((a, b) => a + b, 0)) * 1000) / 1000
-  const hop = (n) => { sfx.tap(); setHops((h) => [...h, n].slice(-8)) }
+  const hop = (n) => {
+    sfx.tap()
+    const h = [...hops(), n]
+    // keep 8 hops on screen: fold the oldest into the start so the total stays right
+    if (h.length > 8) setStart(Math.round((start() + h.shift()) * 1000) / 1000)
+    setHops(h)
+  }
   const steps = () => (props.decimals ? [0.1, 1, 10] : [1, 10, 100])
   return (
     <div class="grid gap-3">
@@ -104,7 +110,11 @@ export function TimesGrid(props) {
                       const hit = () => sel() && sel()[0] === r && sel()[1] === c
                       return (
                         <td
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`${r} times ${c}`}
                           onClick={() => { sfx.tap(); setSel([r, c]) }}
+                          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sfx.tap(); setSel([r, c]) } }}
                           class={`h-6 w-6 cursor-pointer rounded sm:h-8 sm:w-8 ${hit() ? 'bg-pink-500 text-white' : on() ? 'bg-amber-200 text-amber-900 dark:bg-amber-500/30 dark:text-amber-100' : r === c ? 'bg-sky-100 dark:bg-sky-500/20' : 'bg-white dark:bg-white/10'}`}
                         >
                           {hide() && !hit() ? '' : r * c}

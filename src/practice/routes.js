@@ -21,10 +21,17 @@ import {
 export const PAGES = ['topics', 'tables', 'blitz', 'stretch', 'progress', 'badges', 'rewards', 'grownups', 'tools']
 export const TOOL_IDS = ['tricks', 'line', 'grid', 'hundred', 'pv', 'frac']
 
-const list = (s, map = (x) => x) => (s ? s.split(',').map((x) => map(decodeURIComponent(x))).filter((x) => x !== '' && x != null) : [])
+const decode = (x) => {
+  try {
+    return decodeURIComponent(x)
+  } catch {
+    return x // a stray % in a typed link: use it as written
+  }
+}
+const list = (s, map = (x) => x) => (s ? s.split(',').map((x) => map(decode(x))).filter((x) => x !== '' && x != null) : [])
 const nums = (s, ok) => list(s, Number).filter((n) => Number.isFinite(n) && ok(n))
 const okTable = (n) => Number.isInteger(n) && n >= 2 && n <= 12
-const okTopic = (id) => !!TOPIC_BY_ID[id]
+const okTopic = (id) => Object.hasOwn(TOPIC_BY_ID, id)
 const okScale = (n) => STRETCH_SCALES.includes(n)
 
 export function parseHash(hash = location.hash) {
@@ -46,8 +53,11 @@ export function parseHash(hash = location.hash) {
 
 /** Turn a "#/play/…" route into a quiz config (or null if it doesn't make sense) */
 export function configFromPlay({ mode, arg, q }) {
-  const n = Math.min(50, Math.max(1, Number(q.n) || 0)) || undefined
+  // only when ?n= is given and is a number: a missing n must stay undefined
+  const rawN = q.n === undefined || q.n === '' ? NaN : Number(q.n)
+  const n = Number.isFinite(rawN) ? Math.min(50, Math.max(1, Math.round(rawN))) : undefined
   const topics = list(q.topics).filter(okTopic)
+  const stretchTopics = topics.filter((t) => STRETCHABLE.includes(t))
   const scales = nums(q.scales, okScale)
   const tables = nums(q.tables || arg, okTable)
   switch (mode) {
@@ -62,9 +72,9 @@ export function configFromPlay({ mode, arg, q }) {
       return topicSession(arg, n || 10, level >= 1 && level <= 5 ? level : 0, okScale(scale) ? scale : 0)
     }
     case 'tables': return tables.length ? tablesSession(tables, n || 15) : null
-    case 'stretch': return stretchSession(topics, scales)
+    case 'stretch': return stretchSession(stretchTopics, scales)
     case 'blitz': {
-      if (q.stretch) return { ...blitz(topics.length ? topics : STRETCHABLE), scales: scales.length ? scales : [10], stretchBlitz: true, title: 'Stretch race' }
+      if (q.stretch) return { ...blitz(stretchTopics.length ? stretchTopics : STRETCHABLE), scales: scales.length ? scales : [10], stretchBlitz: true, title: 'Stretch race' }
       if (tables.length) return { ...blitz(['tables'], tables), title: 'Tables race' }
       return blitz(topics)
     }

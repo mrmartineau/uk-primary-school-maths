@@ -4,15 +4,15 @@ import { linkFor } from './routes'
 
 export function Stars(props) {
   return (
-    <span class="tracking-tight" aria-label={`${props.n} of 3 stars`}>
-      <For each={[0, 1, 2]}>{(i) => <span class={i < props.n ? '' : 'opacity-25 grayscale'}>⭐</span>}</For>
+    <span class="tracking-tight" role="img" aria-label={`${props.n} of 3 stars`}>
+      <For each={[0, 1, 2]}>{(i) => <span aria-hidden="true" class={i < props.n ? '' : 'opacity-25 grayscale'}>⭐</span>}</For>
     </span>
   )
 }
 
 export function Bar(props) {
   return (
-    <div class={`h-4 w-full overflow-hidden rounded-full bg-black/10 dark:bg-white/10 ${props.class || ''}`}>
+    <div class={`${/(^|\s)h-/.test(props.class || '') ? '' : 'h-4'} w-full overflow-hidden rounded-full bg-black/10 dark:bg-white/10 ${props.class || ''}`}>
       <div
         class={`h-full rounded-full transition-[width] duration-700 ease-out ${props.color || 'bg-gradient-to-r from-amber-300 to-orange-500'}`}
         style={{ width: `${Math.max(0, Math.min(100, props.value * 100))}%` }}
@@ -62,9 +62,16 @@ export function Keypad(props) {
     if (k === '⌫') props.onInput(props.value.slice(0, -1))
     else if (props.value.length < 10) props.onInput(props.value + k)
   }
+  let root
   const onKey = (e) => {
-    if (props.disabled) return
-    if (e.key === 'Enter') { e.preventDefault(); props.onSubmit() }
+    if (props.disabled || e.ctrlKey || e.metaKey || e.altKey) return
+    if (e.key === 'Enter') {
+      // Enter on some other button or link should press that control, not submit
+      const el = e.target instanceof Element ? e.target.closest('button, a, input, select, textarea, [role="button"]') : null
+      if (el && !root?.contains(el)) return
+      e.preventDefault()
+      props.onSubmit()
+    }
     else if (e.key === 'Backspace') press('⌫')
     else if (/^[0-9]$/.test(e.key)) press(e.key)
     else if ((props.keys || []).includes(e.key.toLowerCase())) press(e.key.toLowerCase())
@@ -85,7 +92,7 @@ export function Keypad(props) {
   )
   const extra = () => props.keys?.[0]
   return (
-    <div class="mx-auto grid w-full max-w-sm grid-cols-4 gap-2 sm:gap-2.5 lg:max-w-md lg:gap-3">
+    <div ref={(el) => (root = el)} class="mx-auto grid w-full max-w-sm grid-cols-4 gap-2 sm:gap-2.5 lg:max-w-md lg:gap-3">
       <Key k="1" /><Key k="2" /><Key k="3" />
       <Key k="⌫" class="bg-rose-100 text-rose-700 dark:bg-rose-500/25 dark:text-rose-100" />
       <Key k="4" /><Key k="5" /><Key k="6" />
@@ -184,16 +191,37 @@ export function useBurst() {
   return [n, () => setN((x) => x + 1)]
 }
 
-export function Modal(props) {
+function ModalPanel(props) {
+  let panel
+  const before = document.activeElement
+  const onKey = (e) => { if (e.key === 'Escape') props.onClose?.() }
+  onMount(() => {
+    panel.focus()
+    window.addEventListener('keydown', onKey)
+  })
+  onCleanup(() => {
+    window.removeEventListener('keydown', onKey)
+    if (before instanceof HTMLElement) before.focus()
+  })
   return (
-    <Show when={props.open}>
-      <div class="fixed inset-0 z-40 flex items-end justify-center bg-black/40 p-3 sm:items-center" onClick={() => props.onClose?.()}>
-        <div class="slide-up safe-bottom max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl dark:bg-violet-950" onClick={(e) => e.stopPropagation()}>
-          {props.children}
-        </div>
+    <div class="fixed inset-0 z-40 flex items-end justify-center bg-black/40 p-3 sm:items-center" onClick={() => props.onClose?.()}>
+      <div
+        ref={(el) => (panel = el)}
+        role="dialog"
+        aria-modal="true"
+        aria-label={props.label || 'Dialog'}
+        tabIndex={-1}
+        class="slide-up safe-bottom max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl outline-none [--safe-pb:1.25rem] dark:bg-violet-950"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {props.children}
       </div>
-    </Show>
+    </div>
   )
+}
+
+export function Modal(props) {
+  return <Show when={props.open}><ModalPanel onClose={props.onClose} label={props.label}>{props.children}</ModalPanel></Show>
 }
 
 /** Small button that copies (or shares) a deep link */

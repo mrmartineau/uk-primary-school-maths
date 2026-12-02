@@ -97,6 +97,8 @@ export function buildQuestions(cfg) {
     seen.add(q.text + JSON.stringify(q.visual || ''))
     out.push(q)
   }
+  // a topic with few distinct questions: allow repeats rather than a short quiz
+  while (out.length < cfg.count) out.push(nextQuestion(cfg, r))
   return out
 }
 

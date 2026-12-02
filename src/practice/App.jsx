@@ -23,28 +23,28 @@ function routeFromHash() {
   return r
 }
 const [route, setRoute] = createSignal(routeFromHash())
-let depth = 0 // in-app pages we can go back to
+// Each history entry carries its position (i), so Back knows if there is an app page behind it
+// even after the browser's own back button or a swipe was used
+const histIndex = () => history.state?.i ?? 0
+const replaceHist = (state, url) => history.replaceState({ ...state, i: histIndex() }, '', url)
 function go(name, params = {}) {
   sfx.tap()
-  depth++
-  history.pushState({ name, params }, '', toHash(name, params))
+  history.pushState({ name, params, i: histIndex() + 1 }, '', toHash(name, params))
   setRoute({ name, params })
   window.scrollTo(0, 0)
 }
 /** Update the address bar without adding a history entry (eg a tab change) */
 export function replaceRoute(name, params = {}) {
-  history.replaceState({ name, params }, '', toHash(name, params))
+  replaceHist({ name, params }, toHash(name, params))
 }
 function goHome() {
-  history.replaceState({ name: 'home', params: {} }, '', '#/')
+  replaceHist({ name: 'home', params: {} }, '#/')
   setRoute({ name: 'home', params: {} })
   window.scrollTo(0, 0)
 }
 function back() {
-  if (depth > 0) {
-    depth--
-    history.back()
-  } else goHome()
+  if (histIndex() > 0) history.back()
+  else goHome()
 }
 
 export default function App() {
@@ -54,14 +54,14 @@ export default function App() {
     if (history.state?.name && toHash(history.state.name, history.state.params) === location.hash) return
     let r = routeFromHash()
     if (r.name === 'results') r = { name: 'home', params: {} }
-    history.replaceState(r, '', r.name === 'quiz' || r.name === 'import' ? location.hash : toHash(r.name, r.params))
+    replaceHist(r, r.name === 'quiz' || r.name === 'import' ? location.hash : toHash(r.name, r.params))
     setRoute(r)
   }
   onMount(() => {
     const r = route()
     // A results page can't be rebuilt from a link, and a bare address means home
     if (r.name === 'results' || !location.hash) replaceRouteState({ name: 'home', params: {} })
-    else history.replaceState(r, '', r.name === 'quiz' || r.name === 'import' ? location.hash : toHash(r.name, r.params))
+    else replaceHist(r, r.name === 'quiz' || r.name === 'import' ? location.hash : toHash(r.name, r.params))
     window.addEventListener('popstate', onPop)
     window.addEventListener('hashchange', onHash)
   })
@@ -111,7 +111,7 @@ export default function App() {
 }
 
 function replaceRouteState(r) {
-  history.replaceState(r, '', toHash(r.name, r.params))
+  replaceHist(r, toHash(r.name, r.params))
   setRoute(r)
 }
 
@@ -130,18 +130,19 @@ function finishSession(config, stats) {
     bonus += POINTS.perfect
     notes.push(`+${POINTS.perfect} perfect score!`)
   }
-  if (config.mode === 'daily' && state.best.dailyDone !== dayKey()) {
+  const complete = stats.total >= (config.count || 10)
+  if (config.mode === 'daily' && complete && state.best.dailyDone !== dayKey()) {
     bonus += POINTS.daily
     notes.push(`+${POINTS.daily} daily challenge`)
   }
   if (bonus) addBonus(bonus)
   const prevBlitz = state.best.blitz
-  recordSession({ mode: config.mode, title: config.title, emoji: config.emoji, correct: stats.correct, total: stats.total, points: stats.points + bonus, bestStreak: stats.bestStreak })
+  recordSession({ mode: config.mode, title: config.title, emoji: config.emoji, correct: stats.correct, total: stats.total, points: stats.points + bonus, bestStreak: stats.bestStreak }, complete)
   const badges = checkBadges().map((b) => b.id)
   sfx.finish()
   // Replace the quiz in history so "back" doesn't restart it
   const params = { config, stats, bonus, notes, badges, newBest: config.mode === 'blitz' && stats.correct > prevBlitz }
-  history.replaceState({ name: 'results', params }, '', '#/results')
+  replaceHist({ name: 'results', params }, '#/results')
   setRoute({ name: 'results', params })
 }
 

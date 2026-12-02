@@ -17,7 +17,7 @@ function summary(data) {
     badges: Object.keys(data.badges || {}).filter((id) => BADGES.some((b) => b.id === id)).length,
     topics: Object.keys(data.topics || {}).length,
     rewards: (data.rewards || []).length,
-    last: last ? new Date(last).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : 'never',
+    last: last ? new Date(`${last}T00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : 'never',
   }
 }
 
@@ -44,7 +44,7 @@ export function Import(props) {
     setDone(true)
   }
   return (
-    <div class="safe-top safe-x safe-bottom mx-auto grid min-h-dvh max-w-lg grid-cols-1 content-center gap-4 py-6">
+    <div class="safe-top safe-x safe-bottom mx-auto grid min-h-dvh max-w-lg grid-cols-1 content-center gap-4 [--safe-pb:1.5rem] [--safe-pt:1.5rem]">
       <div class="text-center">
         <div class="text-6xl">📲</div>
         <h1 class="mt-2 text-3xl font-black">Move progress here</h1>
@@ -115,10 +115,10 @@ export function TransferCard() {
     return url
   }
   const share = async () => {
-    const url = link() || (await make())
+    const url = await make() // always fresh: progress may have changed since the last link
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'Maths Quest progress', text: `Open this on the new device to move ${state.profile.name || 'your'}’s Maths Quest progress.`, url })
+        await navigator.share({ title: 'Maths Quest progress', text: `Open this on the new device to move ${state.profile.name ? `${state.profile.name}’s` : 'the'} Maths Quest progress.`, url })
         return
       } catch { /* cancelled or unavailable: fall back to copying */ }
     }

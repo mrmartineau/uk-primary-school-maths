@@ -37,7 +37,7 @@ function YearPicker() {
 export function Setup() {
   const [name, setName] = createSignal(state.profile.name)
   return (
-    <div class="safe-top safe-x safe-bottom mx-auto grid min-h-dvh max-w-lg grid-cols-1 content-center gap-5 py-6">
+    <div class="safe-top safe-x safe-bottom mx-auto grid min-h-dvh max-w-lg grid-cols-1 content-center gap-5 [--safe-pb:1.5rem] [--safe-pt:1.5rem]">
       <div class="text-center">
         <div class="wiggle inline-block text-7xl">⭐</div>
         <h1 class="mt-2 text-4xl font-black tracking-tight">Maths Quest</h1>
@@ -158,7 +158,7 @@ export function Grownups(props) {
         <Card>
           <p class="font-black">This week at a glance</p>
           <p class="mt-1 text-slate-600 dark:text-slate-300">
-            <b>{w().points}</b> points ({last().points} last week) · <b>{w().total}</b> questions · <b>{w().total ? Math.round((w().correct / w().total) * 100) : 0}%</b> right first time · practised on <b>{w().active}</b> day{w().active === 1 ? '' : 's'}.
+            <b>{w().points}</b> points ({last().points} last week) · <b>{w().total}</b> questions · <b>{w().total ? Math.round((w().correct / w().total) * 100) : 0}%</b> right · practised on <b>{w().active}</b> day{w().active === 1 ? '' : 's'}.
           </p>
         </Card>
 

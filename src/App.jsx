@@ -320,6 +320,11 @@ export default function App() {
     return chapters.some((c) => c.id === hash) ? hash : 'ch3'
   })
   const [filter, setFilter] = useState('all')
+  // keep the address in step with the open chapter, so refresh and bookmarks reopen it
+  const openChapter = (id) => {
+    setOpenId(id)
+    history.replaceState(null, '', id ? `#${id}` : `${location.pathname}${location.search}`)
+  }
 
   const groups = [
     { id: 'all', label: 'All' },
@@ -410,7 +415,7 @@ export default function App() {
             {filtered.map((chapter) => (
               <button
                 key={chapter.id}
-                onClick={() => setOpenId(chapter.id)}
+                onClick={() => openChapter(chapter.id)}
                 className={`w-full rounded-lg px-3 py-2 text-left text-sm ${
                   openId === chapter.id
                     ? 'bg-slate-900 font-semibold text-white dark:bg-white dark:text-slate-900'
@@ -438,7 +443,7 @@ export default function App() {
                 chapter={chapter}
                 open={openId === chapter.id}
                 onToggle={() =>
-                  setOpenId(openId === chapter.id ? '' : chapter.id)
+                  openChapter(openId === chapter.id ? '' : chapter.id)
                 }
               />
             ))

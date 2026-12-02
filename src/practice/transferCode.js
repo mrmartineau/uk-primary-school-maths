@@ -2,6 +2,7 @@
 // data itself, compressed. Nothing is uploaded anywhere: the link is the data.
 
 import { encode } from 'uqr'
+import { dayKey } from './store'
 
 const toB64url = (bytes) => {
   let s = ''
@@ -20,16 +21,25 @@ async function pipe(bytes, stream) {
 
 /** Keep the link short: drop history that isn't needed to carry on.
  *  Days older than 9 weeks are folded into one entry, so total points stay
- *  exact while the weekly chart, streaks and goal still have what they need.
+ *  exact. Old days in an unbroken run that reaches the last 9 weeks are kept,
+ *  so a long day streak survives. The weekly chart and goal need only 9 weeks.
  *  `lite` also drops saved mistakes and game history (for QR codes). */
 export function slim(state, lite = false) {
   const s = JSON.parse(JSON.stringify(state))
-  const cutoff = new Date(Date.now() - 63 * 86400000).toISOString().slice(0, 10)
+  const cutoff = dayKey(new Date(Date.now() - 63 * 86400000))
   const days = Object.entries(s.days || {}).sort(([a], [b]) => a.localeCompare(b))
-  const old = days.filter(([k]) => k < cutoff)
+  // walk back from the cutoff while days are practised: that is the start of the current streak
+  const run = new Set()
+  for (const d = new Date(`${cutoff}T00:00`); ; ) {
+    d.setDate(d.getDate() - 1)
+    if (!s.days?.[dayKey(d)]?.total) break
+    run.add(dayKey(d))
+  }
+  const old = days.filter(([k]) => k < cutoff && !run.has(k))
   if (old.length > 1) {
     const sum = old.reduce((a, [, d]) => ({ points: a.points + (d.points || 0), correct: a.correct + (d.correct || 0), total: a.total + (d.total || 0) }), { points: 0, correct: 0, total: 0 })
-    s.days = Object.fromEntries([[old[0][0], sum], ...days.filter(([k]) => k >= cutoff)])
+    // filed under a date far in the past, so it can never join a streak
+    s.days = Object.fromEntries([['1970-01-01', sum], ...days.filter(([k]) => k >= cutoff || run.has(k))])
   }
   s.sessions = (s.sessions || []).slice(0, lite ? 3 : 20)
   s.mistakes = (s.mistakes || []).slice(0, lite ? 0 : 25).map(({ text, answer, topic, level, kind, keys, check, simplest, choices, hint, explain, visual, unit, stretch, table }) => ({ text, answer, topic, level, kind, keys, check, simplest, choices, hint, explain, visual, unit, stretch, table }))

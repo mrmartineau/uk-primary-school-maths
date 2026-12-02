@@ -545,7 +545,7 @@ function pvMethods(digit, n, tens) {
 
 function clockMethods(h, m) {
   return [M('Read the hands', '🕰️', [
-    `Short hand = the hour. It's ${m ? `just past the ${h}` : `on the ${h}`}, so the hour is ${h}.`,
+    `Short hand = the hour. It's ${m >= 45 ? `nearly at the ${h % 12 + 1}, but not there yet` : m ? `just past the ${h}` : `on the ${h}`}, so the hour is ${h}.`,
     m ? `Long hand = minutes. It points at the ${m / 5}: count in 5s → ${m} minutes.` : 'Long hand on the 12 means o’clock (:00).',
     `So it's ${h}:${String(m).padStart(2, '0')}${m === 30 ? ' (half past)' : m === 15 ? ' (quarter past)' : m === 45 ? ` (quarter to ${h % 12 + 1})` : ''}`,
   ])]

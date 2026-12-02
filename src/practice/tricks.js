@@ -14,7 +14,6 @@ export const TRICKS = {
     ['🔟', 'Make the next 10', '8 + 5 → 8 + 2 = 10, then 3 more = 13.'],
     ['👯', 'Near doubles', '6 + 7 is double 6 plus 1 = 13.'],
     ['🔄', 'Swap them', '3 + 48 is the same as 48 + 3. Start with the bigger number.'],
-    ['🤔', 'Estimate first', 'Round both numbers first so you know roughly what to expect.'],
   ],
   sub: [
     ['🪜', 'Counting up', 'Find the difference: 201 − 196 → count up from 196 to 201 = 5.'],
@@ -26,10 +25,10 @@ export const TRICKS = {
   tables: [
     ['👯', '× 2, 4, 8', 'Double for ×2, double double for ×4, double double double for ×8.'],
     ['✋', '× 5', 'Half of × 10: 7 × 5 = 70 ÷ 2 = 35. Answers end in 0 or 5.'],
-    ['🔟', '× 9', '× 10 then take one away: 9 × 6 = 60 − 6 = 54. Digits add to 9!'],
+    ['🔟', '× 9', '× 10 then take one away: 9 × 6 = 60 − 6 = 54. The digits add up to a multiple of 9!'],
     ['🖐️', '9s finger trick', 'Hold up 10 fingers. For 9 × 4 put down finger 4: 3 fingers left, 6 right → 36.'],
     ['➕', '× 3, 6', '× 3 = double + one more. × 6 = × 5 + one more.'],
-    ['🧩', '× 7', '× 5 plus × 2: 7 × 8 = 40 + 16 = 56.'],
+    ['🧩', '× 7', '7 is 5 + 2, so do × 5 and × 2, then add: 7 × 8 = (5 × 8) + (2 × 8) = 40 + 16 = 56.'],
     ['🔟', '× 11, 12', '× 11 = × 10 + one more. × 12 = × 10 + × 2.'],
     ['🔄', 'Swap it', '3 × 8 = 8 × 3. Every fact you learn is really two (and two divisions too)!'],
     ['🧭', 'Nearby facts', 'Know 5 × 7 = 35? Then 6 × 7 = 35 + 7 = 42.'],

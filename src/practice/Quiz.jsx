@@ -78,6 +78,7 @@ export default function Quiz(props) {
   }
 
   function next() {
+    setTools(false)
     clearTimeout(advanceTimer)
     stopCountdown()
     setValue('')
@@ -269,7 +270,7 @@ export default function Quiz(props) {
             >
               <Show
                 when={q().kind === 'choice'}
-                fallback={<Keypad value={value()} onInput={setValue} onSubmit={() => submit()} keys={q().keys} disabled={phase() === 'right' || phase() === 'reveal'} />}
+                fallback={<Keypad value={value()} onInput={setValue} onSubmit={() => submit()} keys={q().keys} disabled={phase() === 'right' || phase() === 'reveal' || tools()} />}
               >
                 <div class="grid grid-cols-2 gap-3">
                   <For each={q().choices}>

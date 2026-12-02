@@ -126,7 +126,7 @@ export function RoundLine(props) {
   const x = (v) => P + ((v - props.lo) / (props.hi - props.lo)) * (W - 2 * P)
   const mid = () => (props.lo + props.hi) / 2
   return (
-    <svg viewBox={`0 0 ${W} 90`} class="w-full max-w-md" role="img" aria-label="Rounding number line">
+    <svg viewBox={`0 0 ${W} 100`} class="w-full max-w-md" role="img" aria-label="Rounding number line">
       <line x1={P} y1={Y} x2={W - P} y2={Y} stroke="#a78bfa" stroke-width="3" />
       <For each={[props.lo, mid(), props.hi]}>
         {(v) => (
@@ -144,7 +144,7 @@ export function RoundLine(props) {
 }
 
 const PV_COLS = [
-  ['Th', 1000], ['H', 100], ['T', 10], ['O', 1], ['.', 0], ['t', 0.1], ['h', 0.01],
+  ['M', 1000000], ['HTh', 100000], ['TTh', 10000], ['Th', 1000], ['H', 100], ['T', 10], ['O', 1], ['.', 0], ['t', 0.1], ['h', 0.01],
 ]
 export function PlaceValueChart(props) {
   const digits = () => {

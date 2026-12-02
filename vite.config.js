@@ -19,7 +19,7 @@ export default defineConfig({
     solid({ include: practice }),
   ],
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
         practice: resolve(import.meta.dirname, 'practice/index.html'),

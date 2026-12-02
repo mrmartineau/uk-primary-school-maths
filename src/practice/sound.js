@@ -3,7 +3,7 @@ import { state } from './store'
 let ctx
 function tone(freq, start, dur, type = 'sine', gain = 0.15) {
   ctx ||= new (window.AudioContext || window.webkitAudioContext)()
-  if (ctx.state === 'suspended') ctx.resume()
+  if (ctx.state !== 'running') ctx.resume()?.catch(() => {}) // iOS can also be 'interrupted'
   const o = ctx.createOscillator()
   const g = ctx.createGain()
   o.type = type

@@ -28,16 +28,18 @@ body {
 
 button, a, [role="button"] { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 
-.safe-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
-.safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+/* Set --safe-pt / --safe-pb on the element to ask for more than 0.75rem: these rules beat py-* utilities */
+.safe-top { padding-top: max(var(--safe-pt, 0.75rem), env(safe-area-inset-top)); }
+.safe-bottom { padding-bottom: max(var(--safe-pb, 0.75rem), env(safe-area-inset-bottom)); }
 .safe-x { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
 
 /* Chunky 3D buttons */
 .btn-3d {
-  box-shadow: 0 5px 0 0 rgb(0 0 0 / 0.18);
+  /* keep Tailwind's ring-* shadows: they use the same property */
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), 0 5px 0 0 rgb(0 0 0 / 0.18);
   transition: transform 80ms ease, box-shadow 80ms ease, filter 120ms ease;
 }
-.btn-3d:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 0 rgb(0 0 0 / 0.18); }
+.btn-3d:active:not(:disabled) { transform: translateY(4px); box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), 0 1px 0 0 rgb(0 0 0 / 0.18); }
 .btn-3d:disabled { filter: grayscale(0.6) opacity(0.6); }
 
 @keyframes pop-in { 0% { transform: scale(0.6); opacity: 0 } 70% { transform: scale(1.08) } 100% { transform: scale(1); opacity: 1 } }
