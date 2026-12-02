@@ -1,5 +1,5 @@
 import { For, Show, createMemo, createSignal, onCleanup, onMount } from 'solid-js'
-import { Bar, BigButton, Clock, Confetti, Keypad, Modal, Polygon, useBurst } from './components'
+import { Bar, BigButton, Clock, Confetti, Keypad, Modal, Polygon, ScratchPad, useBurst } from './components'
 import { Toolbox, Ways } from './Tools'
 import { methodsFor } from './methods'
 import { checkAnswer, scaleLabel, TOPIC_BY_ID } from './questions'
@@ -30,6 +30,23 @@ export default function Quiz(props) {
   const topic = createMemo(() => TOPIC_BY_ID[q()?.topic])
   const methods = createMemo(() => (q() ? methodsFor(q()) : []))
   const [tools, setTools] = createSignal(false)
+  const [pad, setPad] = createSignal(false)
+  // Rounding ladder: one answer per row, typed in any order. row() is the row the keypad types into
+  const [cells, setCells] = createSignal([])
+  const [row, setRow] = createSignal(0)
+  const ladder = () => q()?.visual?.type === 'ladder'
+  const shown = () => phase() === 'reveal' || phase() === 'ways'
+  const input = () => (ladder() ? cells()[row()] || '' : value())
+  const setInput = (v) => (ladder() ? setCells((c) => { const n = [...c]; n[row()] = v; return n }) : setValue(v))
+  function go() {
+    if (!ladder()) return submit()
+    if (!input()) return
+    const all = q().visual.rows.map((_, k) => cells()[k] || '')
+    // next empty row after this one (wrapping round); none left = check them all
+    const empty = all.map((_, k) => (row() + 1 + k) % all.length).find((k) => !all[k])
+    if (empty === undefined) submit(all.join(' / '))
+    else setRow(empty)
+  }
   let timer
   let advanceTimer
   let tickTimer
@@ -52,6 +69,19 @@ export default function Quiz(props) {
   }
 
   if (!questions().length) queueMicrotask(() => props.onDone(stats))
+
+  // Enter skips the countdown after a right answer
+  const onEnter = (e) => {
+    // defaultPrevented: this is the same Enter the Keypad used to submit the answer
+    if (e.key !== 'Enter' || e.repeat || e.defaultPrevented || phase() !== 'right' || !countdown() || tools()) return
+    // Enter on a focused button ("See other ways") should press that button instead
+    const el = e.target instanceof Element ? e.target.closest('button, a, input, select, textarea') : null
+    if (el && !el.disabled) return
+    e.preventDefault()
+    next()
+  }
+  window.addEventListener('keydown', onEnter)
+  onCleanup(() => window.removeEventListener('keydown', onEnter))
 
   onMount(() => {
     if (isBlitz) {
@@ -82,6 +112,8 @@ export default function Quiz(props) {
     clearTimeout(advanceTimer)
     stopCountdown()
     setValue('')
+    setCells([])
+    setRow(0)
     setMsg('')
     setGain(null)
     setLevelMsg('')
@@ -130,6 +162,13 @@ export default function Quiz(props) {
       if (firstTry && !isBlitz) {
         setMsg(ENCOURAGE[Math.floor(Math.random() * ENCOURAGE.length)])
         setValue('')
+        // ladder: keep the rows they got right, clear the wrong ones
+        if (ladder()) {
+          const want = q().answer.split(' / ')
+          const kept = cells().map((x, k) => (checkAnswer({ answer: want[k] }, x) ? x : ''))
+          setCells(kept)
+          setRow(kept.findIndex((x) => !x))
+        }
         setPhase('retry')
       } else {
         stats.total += 1
@@ -198,14 +237,16 @@ export default function Quiz(props) {
 
             <Show when={q().kind === 'number'}>
               <Show keyed when={shake() + 1}>
-                <div
+                <Show when={ladder()} fallback={<div
                   class={`min-h-14 min-w-40 rounded-2xl bg-white/95 px-5 py-1.5 text-4xl font-black text-violet-900 shadow-inner sm:text-5xl ${shake() ? 'shake' : ''}`}
                   aria-live="polite"
                 >
                   {q().unit === '£' ? '£' : ''}
                   {(phase() === 'reveal' || phase() === 'ways' ? q().answer : value()).replace(/-/g, '−') || <span class="opacity-30">?</span>}
                   {q().unit === 'p' ? 'p' : ''}
-                </div>
+                </div>}>
+                  <Ladder q={q()} cells={cells()} row={row()} onPick={setRow} shown={shown()} hint={phase() === 'retry'} shake={shake()} />
+                </Show>
               </Show>
             </Show>
 
@@ -216,6 +257,10 @@ export default function Quiz(props) {
 
           {/* Answer area */}
           <div class={`flex flex-col justify-end gap-2 sm:gap-3 ${phase() === 'reveal' || phase() === 'ways' ? 'mx-auto w-full max-w-xl' : 'md:w-80 lg:w-[26rem]'}`}>
+            {/* keyed on the question so each new question gets a clean pad */}
+            <Show keyed when={pad() && !isBlitz && i() + 1}>
+              <ScratchPad class="h-48 md:h-64" />
+            </Show>
             <Show when={msg()}>
               <div
                 class={`pop-in rounded-2xl px-3 py-2 text-center font-bold ${phase() === 'right' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-100' : phase() === 'reveal' || phase() === 'ways' ? 'bg-sky-100 text-sky-900 dark:bg-sky-500/20 dark:text-sky-100' : 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-100'}`}
@@ -270,7 +315,7 @@ export default function Quiz(props) {
             >
               <Show
                 when={q().kind === 'choice'}
-                fallback={<Keypad value={value()} onInput={setValue} onSubmit={() => submit()} keys={q().keys} disabled={phase() === 'right' || phase() === 'reveal' || tools()} />}
+                fallback={<Keypad value={input()} onInput={setInput} onSubmit={go} keys={q().keys} disabled={phase() === 'right' || phase() === 'reveal' || tools()} />}
               >
                 <div class="grid grid-cols-2 gap-3">
                   <For each={q().choices}>
@@ -288,9 +333,12 @@ export default function Quiz(props) {
                 </div>
               </Show>
               <Show when={!isBlitz}>
-                <div class="grid grid-cols-3 gap-2">
+                <div class="grid grid-cols-4 gap-2">
                   <button type="button" class="btn-3d rounded-2xl bg-white px-2 py-2 text-sm font-black text-violet-800 dark:bg-white/10 dark:text-violet-100" onClick={() => { sfx.tap(); setTools(true) }}>
                     🧰 Tools
+                  </button>
+                  <button type="button" aria-pressed={pad()} class={`btn-3d rounded-2xl px-2 py-2 text-sm font-black ${pad() ? 'bg-violet-600 text-white' : 'bg-white text-violet-800 dark:bg-white/10 dark:text-violet-100'}`} onClick={() => { sfx.tap(); setPad((x) => !x) }}>
+                    ✏️ Pad
                   </button>
                   <button
                     type="button"
@@ -322,6 +370,39 @@ export default function Quiz(props) {
           </Show>
         </div>
       </Show>
+    </div>
+  )
+}
+
+/** One number, rounded to each place in a table: like doing it on paper */
+function Ladder(props) {
+  const n = () => String(props.q.visual.n)
+  const want = () => props.q.answer.split(' / ')
+  const row = () => props.row
+  // the digit that decides the current row: ones for 10, tens for 100…
+  const look = () => (props.hint ? n().length - String(props.q.visual.rows[row()] ?? '').length + 1 : -1)
+  const cell = (k) => (props.shown ? want()[k] : props.cells[k] || '')
+  return (
+    <div class={`w-full max-w-xs rounded-2xl bg-white/95 px-4 py-2 text-violet-900 shadow-inner ${props.shake ? 'shake' : ''}`} aria-live="polite">
+      <div class="pb-1 text-center text-4xl font-black tracking-widest sm:text-5xl">
+        <For each={[...n()]}>{(d, k) => <span class={k() === look() ? 'underline decoration-amber-500 decoration-4 underline-offset-8' : ''}>{d}</span>}</For>
+      </div>
+      <For each={props.q.visual.rows}>
+        {(to, k) => (
+          <button
+            type="button"
+            disabled={props.shown}
+            aria-pressed={!props.shown && k() === row()}
+            aria-label={`Nearest ${to}: ${cell(k()) || 'empty'}`}
+            onClick={() => { sfx.tap(); props.onPick(k()) }}
+            class={`grid w-full grid-cols-[3.5rem_1fr_1.5rem] items-center border-t-2 border-violet-200 px-1 py-1 text-left ${!props.shown && k() === row() ? 'bg-amber-100' : ''}`}
+          >
+            <span class="text-sm font-bold opacity-70">{to}</span>
+            <span class="text-3xl font-black sm:text-4xl">{cell(k()) || <span class="opacity-30">?</span>}</span>
+            <span class="text-xl font-black" aria-hidden="true">{cell(k()) && (k() !== row() || props.shown) ? (Number(cell(k())) >= props.q.visual.n ? '↑' : '↓') : ''}</span>
+          </button>
+        )}
+      </For>
     </div>
   )
 }

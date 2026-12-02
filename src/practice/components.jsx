@@ -255,3 +255,59 @@ export function CopyLink(props) {
   )
 }
 
+
+/** Finger/pen scratch pad for working things out. Not marked, just for thinking. */
+export function ScratchPad(props) {
+  let canvas, ctx, last, pid
+  // Changing canvas size wipes it, so copy the drawing first and put it back after
+  const fit = () => {
+    const b = canvas.getBoundingClientRect(), d = window.devicePixelRatio || 1
+    const copy = document.createElement('canvas')
+    copy.width = canvas.width
+    copy.height = canvas.height
+    if (copy.width && copy.height) copy.getContext('2d').drawImage(canvas, 0, 0)
+    canvas.width = b.width * d
+    canvas.height = b.height * d
+    ctx = canvas.getContext('2d')
+    ctx.scale(d, d)
+    ctx.lineWidth = 3
+    ctx.lineCap = ctx.lineJoin = 'round'
+    if (copy.width && copy.height) ctx.drawImage(copy, 0, 0, copy.width / d, copy.height / d)
+  }
+  onMount(() => {
+    const ro = new ResizeObserver(fit)
+    ro.observe(canvas)
+    onCleanup(() => ro.disconnect())
+  })
+  const pos = (e) => { const b = canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top] }
+  const line = (p) => { ctx.beginPath(); ctx.moveTo(...last); ctx.lineTo(...p); ctx.stroke(); last = p }
+  const down = (e) => {
+    if (last) return // one finger at a time, so a palm or second finger doesn't join the line
+    pid = e.pointerId
+    canvas.setPointerCapture(pid)
+    ctx.strokeStyle = getComputedStyle(canvas).color
+    last = pos(e)
+    line(last)
+  }
+  return (
+    <div class={`relative ${props.class || 'h-48'}`}>
+      <canvas
+        ref={(el) => (canvas = el)}
+        aria-label="Scratch pad: draw here to work it out"
+        class="block h-full w-full touch-none rounded-2xl bg-white text-violet-900 border-2 border-dashed border-violet-200 dark:border-white/15 dark:bg-violet-950 dark:text-violet-100"
+        onPointerDown={down}
+        onPointerMove={(e) => last && e.pointerId === pid && line(pos(e))}
+        onPointerUp={(e) => e.pointerId === pid && (last = null)}
+        onPointerCancel={(e) => e.pointerId === pid && (last = null)}
+      />
+      <span class="pointer-events-none absolute left-3 top-2 text-xs font-bold text-violet-400">✏️ Scratch pad</span>
+      <button
+        type="button"
+        class="btn-3d absolute right-2 top-2 rounded-full bg-rose-100 px-3 py-1 text-xs font-black text-rose-700 dark:bg-rose-500/25 dark:text-rose-100"
+        onClick={() => { sfx.tap(); ctx.clearRect(0, 0, canvas.width, canvas.height) }}
+      >
+        Clear
+      </button>
+    </div>
+  )
+}

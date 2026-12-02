@@ -254,6 +254,14 @@ function round(r, level) {
       ? num(`Round ${n.toFixed(2)} to the nearest whole number`, Math.round(n), 'Look at the tenths digit.', `${n.toFixed(2)} → ${Math.round(n)}`)
       : num(`Round ${n.toFixed(2)} to 1 decimal place`, fix(Math.round(n * 10) / 10, 1), 'Look at the hundredths digit.', `${n.toFixed(2)} → ${(Math.round(n * 10) / 10).toFixed(1)}`, { keys: ['.'] })
   }
+  // Ladder: one number, round it to every place in turn (10, 100, 1000)
+  if (level >= 2 && r() < 0.5) {
+    const rows = level === 2 ? [10, 100] : [10, 100, 1000]
+    const n = level === 2 ? int(r, 101, 999) : int(r, 1001, 9999)
+    if (n % 10 === 0) return round(r, level)
+    const ans = rows.map((to) => roundTo(n, to))
+    return num(`Round ${n} to the nearest ${rows.slice(0, -1).join(', ')} and ${rows[rows.length - 1]}`, ans.join(' / '), hint, `${n} → ${ans.join(', ')}`, { check: 'ladder', visual: { type: 'ladder', n, rows } })
+  }
   const cfg = { 1: [11, 99, 10], 2: [101, 999, 10], 3: [101, 999, 100], 4: [1001, 9999, pick(r, [100, 1000])] }[level]
   const n = int(r, cfg[0], cfg[1])
   if (n % cfg[2] === 0) return round(r, level)
@@ -697,6 +705,10 @@ function parseTime(s) {
 export function checkAnswer(q, input) {
   if (input == null || String(input).trim() === '') return false
   if (q.kind === 'choice') return String(input) === q.answer
+  if (q.check === 'ladder') {
+    const a = String(input).split('/'), e = q.answer.split('/')
+    return a.length === e.length && e.every((x, i) => checkAnswer({ answer: x }, a[i]))
+  }
   const a = cleanNum(input).toLowerCase()
   const e = cleanNum(q.answer).toLowerCase()
   if (a === e) return true
