@@ -315,8 +315,16 @@ function ChapterCard({ chapter, open, onToggle }) {
 
 export default function App() {
   const [query, setQuery] = useState('')
-  const [openId, setOpenId] = useState('ch3')
+  const [openId, setOpenId] = useState(() => {
+    const hash = window.location.hash.slice(1)
+    return chapters.some((c) => c.id === hash) ? hash : 'ch3'
+  })
   const [filter, setFilter] = useState('all')
+  // keep the address in step with the open chapter, so refresh and bookmarks reopen it
+  const openChapter = (id) => {
+    setOpenId(id)
+    history.replaceState(null, '', id ? `#${id}` : `${location.pathname}${location.search}`)
+  }
 
   const groups = [
     { id: 'all', label: 'All' },
@@ -358,6 +366,12 @@ export default function App() {
                 Explore key maths concepts year by year, understand the ideas
                 behind each topic, and practise with checkable activities.
               </p>
+              <a
+                href="/practice/"
+                className="mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-violet-600 to-pink-500 px-5 py-2.5 font-bold text-white shadow hover:opacity-90"
+              >
+                <Sparkles className="h-4 w-4" /> Maths Quest: practice for kids
+              </a>
             </div>
             <div className="rounded-2xl border border-slate-300 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
               <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">
@@ -401,7 +415,7 @@ export default function App() {
             {filtered.map((chapter) => (
               <button
                 key={chapter.id}
-                onClick={() => setOpenId(chapter.id)}
+                onClick={() => openChapter(chapter.id)}
                 className={`w-full rounded-lg px-3 py-2 text-left text-sm ${
                   openId === chapter.id
                     ? 'bg-slate-900 font-semibold text-white dark:bg-white dark:text-slate-900'
@@ -429,7 +443,7 @@ export default function App() {
                 chapter={chapter}
                 open={openId === chapter.id}
                 onToggle={() =>
-                  setOpenId(openId === chapter.id ? '' : chapter.id)
+                  openChapter(openId === chapter.id ? '' : chapter.id)
                 }
               />
             ))
