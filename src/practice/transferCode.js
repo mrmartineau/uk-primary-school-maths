@@ -36,7 +36,7 @@ export function slim(state, lite = false) {
     run.add(dayKey(d))
   }
   const old = days.filter(([k]) => k < cutoff && !run.has(k))
-  const latestOld = old.at(-1)?.[0] // stays as it is, so "last practised" is still right
+  const latestOld = old[old.length - 1]?.[0] // stays as it is, so "last practised" is still right
   const folded = old.slice(0, -1)
   if (folded.length > 1) {
     const sum = folded.reduce((a, [, d]) => ({ points: a.points + (d.points || 0), correct: a.correct + (d.correct || 0), total: a.total + (d.total || 0) }), { points: 0, correct: 0, total: 0 })
