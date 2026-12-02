@@ -6,7 +6,7 @@ import { Toolbox } from './Tools'
 import { STRETCH_SCALES, TOPICS, TOPIC_BY_ID } from './questions'
 import {
   BADGES, addBonus, balance, checkBadges, claimReward, dayKey, dayStreak, dueTopics, kidList, pastWeeks, recordSession, state, switchKid,
-  topicAccuracy, topicLevel, topicStars, totalPoints, visibleTopics, weakTopics, weekDays, weekTotals, weeklyGoal,
+  topicAccuracy, topicLevel, topicStars, totalPoints, visibleTopics, nextResetDay, weeklyRewards, weakTopics, weekDays, weekTotals, weeklyGoal,
 } from './store'
 import { POINTS, STRETCHABLE, scaleLabel, stretchScales, stretchSession, blitz, dailyChallenge, mistakesSession, quickMix, reviewSession, tablesSession, topicSession } from './session'
 import { sfx } from './sound'
@@ -750,9 +750,11 @@ function Rewards() {
     <div class="grid grid-cols-1 gap-4">
       <h1 class="text-3xl font-black">Rewards 🎁</h1>
       <Card class="text-center">
-        <p class="text-sm font-bold uppercase tracking-wide text-violet-500 dark:text-violet-300">Points to spend</p>
+        <p class="text-sm font-bold uppercase tracking-wide text-violet-500 dark:text-violet-300">{weeklyRewards() ? 'Points to spend this week' : 'Points to spend'}</p>
         <p class="text-5xl font-black">⭐ {balance()}</p>
-        <p class="mt-1 text-sm font-semibold text-slate-500 dark:text-slate-400">Spending points doesn’t change your weekly score or badges.</p>
+        <p class="mt-1 text-sm font-semibold text-slate-500 dark:text-slate-400">
+          {weeklyRewards() ? `Spend them before ${nextResetDay()}: this week’s points start again from zero then. Your total score keeps growing.` : 'Spending points doesn’t change your weekly score or badges.'}
+        </p>
       </Card>
       <Show
         when={rewards().length}

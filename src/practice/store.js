@@ -4,12 +4,14 @@ import { TOPICS, TOPIC_BY_ID } from './questions'
 
 const KEY = 'maths-practice-v1'
 
-// ---- dates (local time, weeks start on Monday) ---------------------------
+// ---- dates (local time; weeks start on the day grown-ups pick, Monday by default) ----
 export const dayKey = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+export const WEEK_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 export function weekStart(d = new Date()) {
+  const first = Number.isInteger(state.profile.weekStartDay) ? state.profile.weekStartDay : 1
   const x = new Date(d.getFullYear(), d.getMonth(), d.getDate())
-  x.setDate(x.getDate() - ((x.getDay() + 6) % 7))
+  x.setDate(x.getDate() - ((x.getDay() - first + 7) % 7))
   return x
 }
 export function weekDays(start = weekStart()) {
@@ -24,7 +26,7 @@ const DAY = 86400000
 // ---- defaults -------------------------------------------------------------
 const fresh = () => ({
   version: 1,
-  profile: { name: '', year: 3, goal: 'auto', sound: true, focus: [], setup: false },
+  profile: { name: '', year: 3, goal: 'auto', sound: true, focus: [], setup: false, weekStartDay: 1, rewardMode: 'total' },
   days: {}, // 'YYYY-MM-DD': { points, correct, total }
   topics: {}, // id: { level, recent: [0|1], correct, total, last }
   mistakes: [], // saved question objects
@@ -276,7 +278,19 @@ export const totalPoints = () => Object.values(state.days).reduce((a, d) => a + 
 // ---- rewards ----------------------------------------------------------------
 /** Points available to spend: everything earned minus rewards already claimed */
 export const spent = () => (state.claims || []).reduce((a, c) => a + c.cost, 0)
-export const balance = () => totalPoints() - spent()
+/** Weekly mode: rewards cost this week's points only, and the balance starts again each week */
+export const weeklyRewards = () => state.profile.rewardMode === 'weekly'
+export const nextResetDay = () => {
+  const d = weekStart()
+  d.setDate(d.getDate() + 7)
+  return d.toLocaleDateString('en-GB', { weekday: 'long' })
+}
+export function balance() {
+  if (!weeklyRewards()) return totalPoints() - spent()
+  const since = weekStart().getTime()
+  const spentThisWeek = (state.claims || []).filter((c) => c.ts >= since).reduce((a, c) => a + c.cost, 0)
+  return Math.max(0, weekTotals().points - spentThisWeek)
+}
 
 export const REWARD_IDEAS = [
   ['🎬', 'Film night', 1000],

@@ -3,7 +3,7 @@ import { BigButton, Card, Chip, CopyLink, Stars } from './components'
 import { TOPICS } from './questions'
 import { TransferCard } from './Transfer'
 import {
-  REWARD_IDEAS, addKid, addReward, kidList, removeKid, switchKid, balance, removeReward, setClaimGiven, totalPoints, undoClaim, updateReward,
+  REWARD_IDEAS, WEEK_DAYS, addKid, nextResetDay, weeklyRewards, addReward, kidList, removeKid, switchKid, balance, removeReward, setClaimGiven, totalPoints, undoClaim, updateReward,
   exportData, importData, setLevel, setState, state, topicAccuracy, topicLevel, topicStars, weeklyGoal, weekTotals, pastWeeks,
 } from './store'
 
@@ -196,6 +196,25 @@ export function Grownups(props) {
         </Card>
 
         <Card>
+          <p class="font-black">Week and rewards</p>
+          <p class="mt-2 text-sm font-bold">Week starts on</p>
+          <div class="mt-2 flex flex-wrap gap-2">
+            <For each={[1, 2, 3, 4, 5, 6, 0]}>
+              {(d) => <Chip on={(state.profile.weekStartDay ?? 1) === d} onClick={() => setState('profile', 'weekStartDay', d)}>{WEEK_DAYS[d].slice(0, 3)}</Chip>}
+            </For>
+          </div>
+          <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">The weekly score, goal and chart all use this day.</p>
+          <p class="mt-3 text-sm font-bold">Rewards are bought with</p>
+          <div class="mt-2 flex flex-wrap gap-2">
+            <Chip on={!weeklyRewards()} onClick={() => setState('profile', 'rewardMode', 'total')}>All points ever</Chip>
+            <Chip on={weeklyRewards()} onClick={() => setState('profile', 'rewardMode', 'weekly')}>This week’s points</Chip>
+          </div>
+          <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
+            {weeklyRewards() ? `Unspent points are lost on ${nextResetDay()}, when the new week starts. The total score and badges never reset.` : 'Points keep adding up until they are spent.'}
+          </p>
+        </Card>
+
+        <Card>
           <p class="font-black">Weekly points goal</p>
           <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
             “Auto” sets the target about 10% above the average of the last 3 weeks, so it rises steadily as they improve. Current target: <b>{weeklyGoal()}</b>. A 10-question game earns roughly 120–180 points.
@@ -210,7 +229,7 @@ export function Grownups(props) {
         <Card>
           <p class="font-black">Rewards 🎁</p>
           <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
-            Set what points can buy, e.g. 1000 points = film night. Total earned: <b>{totalPoints()}</b> · available: <b>{balance()}</b>. Spending doesn’t change the weekly score.
+            Set what points can buy, e.g. 1000 points = film night. Total earned: <b>{totalPoints()}</b> · available{weeklyRewards() ? ' this week' : ''}: <b>{balance()}</b>. Spending doesn’t change the weekly score.
           </p>
           <Show when={state.rewards?.length}>
             <ul class="mt-3 grid grid-cols-1 gap-2">
