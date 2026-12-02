@@ -70,6 +70,19 @@ export default function Quiz(props) {
 
   if (!questions().length) queueMicrotask(() => props.onDone(stats))
 
+  // Enter skips the countdown after a right answer
+  const onEnter = (e) => {
+    // defaultPrevented: this is the same Enter the Keypad used to submit the answer
+    if (e.key !== 'Enter' || e.repeat || e.defaultPrevented || phase() !== 'right' || !countdown() || tools()) return
+    // Enter on a focused button ("See other ways") should press that button instead
+    const el = e.target instanceof Element ? e.target.closest('button, a, input, select, textarea') : null
+    if (el && !el.disabled) return
+    e.preventDefault()
+    next()
+  }
+  window.addEventListener('keydown', onEnter)
+  onCleanup(() => window.removeEventListener('keydown', onEnter))
+
   onMount(() => {
     if (isBlitz) {
       timer = setInterval(() => {
