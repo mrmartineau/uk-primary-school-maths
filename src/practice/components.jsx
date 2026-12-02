@@ -259,15 +259,20 @@ export function CopyLink(props) {
 /** Finger/pen scratch pad for working things out. Not marked, just for thinking. */
 export function ScratchPad(props) {
   let canvas, ctx, last, pid
-  // ponytail: resizing wipes the drawing; redraw from saved strokes if that annoys anyone
+  // Changing canvas size wipes it, so copy the drawing first and put it back after
   const fit = () => {
     const b = canvas.getBoundingClientRect(), d = window.devicePixelRatio || 1
+    const copy = document.createElement('canvas')
+    copy.width = canvas.width
+    copy.height = canvas.height
+    if (copy.width && copy.height) copy.getContext('2d').drawImage(canvas, 0, 0)
     canvas.width = b.width * d
     canvas.height = b.height * d
     ctx = canvas.getContext('2d')
     ctx.scale(d, d)
     ctx.lineWidth = 3
     ctx.lineCap = ctx.lineJoin = 'round'
+    if (copy.width && copy.height) ctx.drawImage(copy, 0, 0, copy.width / d, copy.height / d)
   }
   onMount(() => {
     const ro = new ResizeObserver(fit)
@@ -285,7 +290,7 @@ export function ScratchPad(props) {
     line(last)
   }
   return (
-    <div class={`relative ${props.class || ''}`}>
+    <div class={`relative ${props.class || 'h-48'}`}>
       <canvas
         ref={(el) => (canvas = el)}
         aria-label="Scratch pad: draw here to work it out"

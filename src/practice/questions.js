@@ -260,7 +260,7 @@ function round(r, level) {
     const n = level === 2 ? int(r, 101, 999) : int(r, 1001, 9999)
     if (n % 10 === 0) return round(r, level)
     const ans = rows.map((to) => roundTo(n, to))
-    return num(`Round ${n} to the nearest ${rows.slice(0, -1).join(', ')} and ${rows.at(-1)}`, ans.join(' / '), hint, `${n} → ${ans.join(', ')}`, { check: 'ladder', visual: { type: 'ladder', n, rows } })
+    return num(`Round ${n} to the nearest ${rows.slice(0, -1).join(', ')} and ${rows[rows.length - 1]}`, ans.join(' / '), hint, `${n} → ${ans.join(', ')}`, { check: 'ladder', visual: { type: 'ladder', n, rows } })
   }
   const cfg = { 1: [11, 99, 10], 2: [101, 999, 10], 3: [101, 999, 100], 4: [1001, 9999, pick(r, [100, 1000])] }[level]
   const n = int(r, cfg[0], cfg[1])
