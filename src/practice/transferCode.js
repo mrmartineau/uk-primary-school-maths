@@ -36,10 +36,12 @@ export function slim(state, lite = false) {
     run.add(dayKey(d))
   }
   const old = days.filter(([k]) => k < cutoff && !run.has(k))
-  if (old.length > 1) {
-    const sum = old.reduce((a, [, d]) => ({ points: a.points + (d.points || 0), correct: a.correct + (d.correct || 0), total: a.total + (d.total || 0) }), { points: 0, correct: 0, total: 0 })
+  const latestOld = old.at(-1)?.[0] // stays as it is, so "last practised" is still right
+  const folded = old.slice(0, -1)
+  if (folded.length > 1) {
+    const sum = folded.reduce((a, [, d]) => ({ points: a.points + (d.points || 0), correct: a.correct + (d.correct || 0), total: a.total + (d.total || 0) }), { points: 0, correct: 0, total: 0 })
     // filed under a date far in the past, so it can never join a streak
-    s.days = Object.fromEntries([['1970-01-01', sum], ...days.filter(([k]) => k >= cutoff || run.has(k))])
+    s.days = Object.fromEntries([['1970-01-01', sum], ...days.filter(([k]) => k >= cutoff || run.has(k) || k === latestOld)])
   }
   s.sessions = (s.sessions || []).slice(0, lite ? 3 : 20)
   s.mistakes = (s.mistakes || []).slice(0, lite ? 0 : 25).map(({ text, answer, topic, level, kind, keys, check, simplest, choices, hint, explain, visual, unit, stretch, table }) => ({ text, answer, topic, level, kind, keys, check, simplest, choices, hint, explain, visual, unit, stretch, table }))
