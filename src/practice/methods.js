@@ -556,7 +556,8 @@ export function methodsFor(q) {
   try { p = parse(q) } catch { p = null }
   let out = []
   try {
-    if (p?.op === 'add') out = addMethods(p.a, p.b)
+    if (q.visual?.type === 'ladder') out = q.visual.rows.map((to) => ({ ...roundMethods(q.visual.n, to)[0], name: `Nearest ${to}` }))
+    else if (p?.op === 'add') out = addMethods(p.a, p.b)
     else if (p?.op === 'sub') out = subMethods(p.a, p.b)
     else if (p?.op === 'mul') out = mulMethods(p.a, p.b, p)
     else if (p?.op === 'div') out = divMethods(p.a, p.b, p)
