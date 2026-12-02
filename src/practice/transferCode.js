@@ -61,15 +61,7 @@ export async function decodeTransfer(code) {
   const kind = code[0]
   const bytes = fromB64url(code.slice(1))
   let json
-  if (kind === 'z') {
-    // Safari before 16.4 has no deflate-raw stream; load a small decoder only then
-    if (typeof DecompressionStream !== 'undefined') {
-      try {
-        json = await pipe(bytes, new DecompressionStream('deflate-raw'))
-      } catch { /* unsupported format: fall back below */ }
-    }
-    if (!json) json = (await import('fflate')).inflateSync(bytes)
-  }
+  if (kind === 'z') json = await pipe(bytes, new DecompressionStream('deflate-raw'))
   else if (kind === 'j') json = bytes
   else throw new Error('Unknown transfer code')
   const data = JSON.parse(new TextDecoder().decode(json))
